@@ -1,0 +1,26 @@
+name: fetch
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: video url
+        required: true
+      tag:
+        description: release tag
+        required: true
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: download and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ inputs.url }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          echo "::add-mask::$URL"
+          curl -sSL --retry 3 -o src.mp4 "$URL"
+          ls -l src.mp4
+          gh release create "$TAG" src.mp4 -R "$GITHUB_REPOSITORY" --title "$TAG" --notes x
